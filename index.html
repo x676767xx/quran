@@ -21,6 +21,7 @@
       min-height: 100vh;
       overflow-x: hidden;
       position: relative;
+      -webkit-tap-highlight-color: transparent;
     }
 
     #water-canvas {
@@ -38,7 +39,7 @@
       z-index: 1;
       max-width: 860px;
       margin: 0 auto;
-      padding: 36px 20px 80px;
+      padding: 28px 16px 90px;
     }
 
     header {
@@ -46,43 +47,42 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
-      padding: 18px 24px;
-      background: rgba(10, 22, 34, 0.55);
+      gap: 14px;
+      padding: 16px 20px;
+      background: rgba(10, 22, 34, 0.6);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.18);
       border-radius: 18px;
-      margin-bottom: 36px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      margin-bottom: 32px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
 
     .title-group h1 {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 600;
       color: #bae6fd;
       letter-spacing: -0.02em;
     }
 
     .title-group p {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: #7dd3fc;
-      opacity: 0.75;
+      opacity: 0.78;
       margin-top: 2px;
     }
 
     select {
-      background: rgba(6, 15, 24, 0.85);
+      background: rgba(6, 15, 24, 0.9);
       color: #e0f2fe;
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 12px;
-      padding: 10px 16px;
-      font-size: 0.95rem;
+      padding: 10px 14px;
+      font-size: 0.92rem;
       font-family: 'Inter', sans-serif;
       cursor: pointer;
       outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-      max-width: 260px;
+      max-width: 100%;
     }
 
     select:hover, select:focus {
@@ -93,26 +93,26 @@
     .bismillah {
       text-align: center;
       font-family: 'Amiri Quran', 'Traditional Arabic', serif;
-      font-size: 2.1rem;
+      font-size: 2rem;
       color: #7dd3fc;
-      margin-bottom: 32px;
+      margin-bottom: 28px;
       text-shadow: 0 0 20px rgba(56, 189, 248, 0.25);
       display: none;
     }
 
     .ayah-card {
-      background: rgba(10, 21, 32, 0.42);
+      background: rgba(10, 21, 32, 0.45);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.12);
       border-radius: 20px;
-      padding: 28px 28px 24px;
-      margin-bottom: 20px;
+      padding: 26px 22px 20px;
+      margin-bottom: 18px;
       transition: border-color 0.3s ease;
     }
 
     .ayah-card:hover {
-      border-color: rgba(56, 189, 248, 0.25);
+      border-color: rgba(56, 189, 248, 0.28);
     }
 
     .arabic-line {
@@ -120,37 +120,37 @@
       text-align: right;
       font-family: 'Amiri Quran', 'Traditional Arabic', serif;
       font-size: 2.15rem;
-      line-height: 2.3;
+      line-height: 2.4;
       color: #f0f9ff;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       user-select: none;
     }
 
     .word {
       display: inline-block;
       margin-left: 10px;
-      padding: 0 3px;
+      padding: 0 4px;
       cursor: pointer;
       transform-origin: center center;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-                  color 0.22s ease,
-                  text-shadow 0.22s ease;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  color 0.2s ease,
+                  text-shadow 0.2s ease;
       position: relative;
       z-index: 1;
     }
 
-    .word:hover {
+    .word:hover, .word.active {
       transform: scale(1.38);
       color: #7dd3fc;
-      text-shadow: 0 0 18px rgba(56, 189, 248, 0.85),
-                   0 0 35px rgba(14, 165, 233, 0.5);
+      text-shadow: 0 0 18px rgba(56, 189, 248, 0.9),
+                   0 0 36px rgba(14, 165, 233, 0.55);
       z-index: 10;
     }
 
     .ayah-badge {
       display: inline-block;
       font-family: 'Inter', sans-serif;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: #38bdf8;
       border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 999px;
@@ -160,11 +160,48 @@
     }
 
     .translation {
-      font-size: 0.98rem;
+      font-size: 0.95rem;
       line-height: 1.65;
       color: #94a3b8;
       border-top: 1px solid rgba(255, 255, 255, 0.06);
-      padding-top: 14px;
+      padding-top: 12px;
+    }
+
+    #word-tooltip {
+      position: fixed;
+      z-index: 100;
+      pointer-events: none;
+      background: rgba(6, 18, 30, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 14px;
+      padding: 8px 14px;
+      text-align: center;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6), 0 0 20px rgba(56, 189, 248, 0.2);
+      opacity: 0;
+      transform: translate(-50%, -100%) scale(0.92);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      max-width: 240px;
+    }
+
+    #word-tooltip.visible {
+      opacity: 1;
+      transform: translate(-50%, -100%) scale(1);
+    }
+
+    #tooltip-translit {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #38bdf8;
+      letter-spacing: 0.02em;
+      margin-bottom: 2px;
+    }
+
+    #tooltip-meaning {
+      font-size: 0.86rem;
+      color: #e2f1f8;
+      line-height: 1.3;
     }
 
     .loader {
@@ -172,13 +209,17 @@
       padding: 60px 20px;
       color: #7dd3fc;
       font-size: 1rem;
-      letter-spacing: 0.03em;
     }
   </style>
 </head>
 <body>
 
   <canvas id="water-canvas"></canvas>
+
+  <div id="word-tooltip">
+    <div id="tooltip-translit"></div>
+    <div id="tooltip-meaning"></div>
+  </div>
 
   <div class="container">
     <header>
@@ -196,12 +237,11 @@
   </div>
 
   <script>
-    // --- 1. Cursor-Following Water Ripple Engine ---
     const canvas = document.getElementById('water-canvas');
     const ctx = canvas.getContext('2d');
     let width, height;
     let ripples = [];
-    let lastMouse = { x: null, y: null };
+    let lastPos = { x: null, y: null };
 
     function resize() {
       width = canvas.width = window.innerWidth;
@@ -211,22 +251,60 @@
     resize();
 
     function addRipple(x, y, maxRadius = 110, alpha = 0.28) {
-      ripples.push({ x, y, radius: 4, maxRadius, alpha, speed: 1.4 });
+      ripples.push({ x, y, radius: 4, maxRadius, alpha, speed: 1.45 });
     }
 
-    window.addEventListener('mousemove', (e) => {
-      const dx = e.clientX - (lastMouse.x ?? e.clientX);
-      const dy = e.clientY - (lastMouse.y ?? e.clientY);
-      if (Math.hypot(dx, dy) > 14 || lastMouse.x === null) {
-        addRipple(e.clientX, e.clientY, 105, 0.24);
-        lastMouse = { x: e.clientX, y: e.clientY };
+    function handleMove(x, y) {
+      const dx = x - (lastPos.x ?? x);
+      const dy = y - (lastPos.y ?? y);
+      if (Math.hypot(dx, dy) > 12 || lastPos.x === null) {
+        addRipple(x, y, 110, 0.26);
+        lastPos = { x, y };
       }
+    }
+
+    window.addEventListener('mousemove', (e) => handleMove(e.clientX, e.clientY));
+    window.addEventListener('click', (e) => {
+      addRipple(e.clientX, e.clientY, 185, 0.42);
+      setTimeout(() => addRipple(e.clientX, e.clientY, 145, 0.25), 110);
     });
 
-    window.addEventListener('click', (e) => {
-      addRipple(e.clientX, e.clientY, 190, 0.4);
-      setTimeout(() => addRipple(e.clientX, e.clientY, 150, 0.25), 110);
+    let activeTouchWord = null;
+
+    window.addEventListener('touchstart', (e) => {
+      const t = e.touches[0];
+      lastPos = { x: t.clientX, y: t.clientY };
+      addRipple(t.clientX, t.clientY, 155, 0.38);
+      checkWordUnderFinger(t.clientX, t.clientY);
+    }, { passive: true });
+
+    window.addEventListener('touchmove', (e) => {
+      const t = e.touches[0];
+      handleMove(t.clientX, t.clientY);
+      checkWordUnderFinger(t.clientX, t.clientY);
+    }, { passive: true });
+
+    window.addEventListener('touchend', () => {
+      setTimeout(() => {
+        if (activeTouchWord) {
+          activeTouchWord.classList.remove('active');
+          activeTouchWord = null;
+          hideTooltip();
+        }
+      }, 1200);
     });
+
+    function checkWordUnderFinger(x, y) {
+      const el = document.elementFromPoint(x, y);
+      if (el && el.classList.contains('word')) {
+        if (activeTouchWord && activeTouchWord !== el) {
+          activeTouchWord.classList.remove('active');
+        }
+        activeTouchWord = el;
+        el.classList.add('active');
+        showTooltip(el);
+      }
+    }
 
     function animate() {
       ctx.clearRect(0, 0, width, height);
@@ -252,59 +330,31 @@
     }
     animate();
 
-    // --- 2. Fast Global CDN Quran Loader (All 114 Surahs) ---
+    const tooltip = document.getElementById('word-tooltip');
+    const tooltipTranslit = document.getElementById('tooltip-translit');
+    const tooltipMeaning = document.getElementById('tooltip-meaning');
+
+    function showTooltip(wordEl) {
+      const translit = wordEl.dataset.translit;
+      const meaning = wordEl.dataset.meaning;
+      if (!translit && !meaning) return;
+
+      tooltipTranslit.textContent = translit || '';
+      tooltipMeaning.textContent = meaning || '';
+
+      const rect = wordEl.getBoundingClientRect();
+      const centerX = Math.min(Math.max(rect.left + rect.width / 2, 125), window.innerWidth - 125);
+      const topY = Math.max(rect.top - 12, 65);
+
+      tooltip.style.left = `${centerX}px`;
+      tooltip.style.top = `${topY}px`;
+      tooltip.classList.add('visible');
+    }
+
+    function hideTooltip() {
+      tooltip.classList.remove('visible');
+    }
+
     const surahSelect = document.getElementById('surah-select');
     const versesContainer = document.getElementById('verses-container');
     const surahTitle = document.getElementById('surah-title');
-    const surahMeta = document.getElementById('surah-meta');
-    const bismillahEl = document.getElementById('bismillah');
-
-    const CDN_URL = ['https:', '', 'cdn.jsdelivr.net', 'npm', 'quran-json@3.1.2', 'dist', 'quran_en.json'].join('/');
-    let quranData = [];
-
-    async function initQuran() {
-      try {
-        const res = await fetch(CDN_URL);
-        if (!res.ok) throw new Error('Network response failed');
-        quranData = await res.json();
-
-        surahSelect.innerHTML = quranData.map(s =>
-          `<option value="${s.id}">${s.id}. ${s.transliteration} (${s.name})</option>`
-        ).join('');
-
-        renderSurah(1);
-      } catch (err) {
-        versesContainer.innerHTML = `<div class="loader">Could not load Quran data (${err.message}). Try disabling ad-blockers or refreshing.</div>`;
-      }
-    }
-
-    function renderSurah(id) {
-      const surah = quranData.find(s => s.id == id);
-      if (!surah) return;
-
-      surahTitle.textContent = `Surah ${surah.transliteration}`;
-      surahMeta.textContent = `${surah.translation} • ${surah.total_verses} Ayahs`;
-      bismillahEl.style.display = (id != 1 && id != 9) ? 'block' : 'none';
-
-      versesContainer.innerHTML = surah.verses.map(v => {
-        const wordsHtml = v.text.split(/\s+/).filter(Boolean)
-          .map(w => `<span class="word">${w}</span>`)
-          .join('');
-
-        return `
-          <div class="ayah-card">
-            <div class="arabic-line">
-              ${wordsHtml}
-              <span class="ayah-badge">${v.id}</span>
-            </div>
-            <div class="translation">${v.translation}</div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    surahSelect.addEventListener('change', (e) => renderSurah(e.target.value));
-    initQuran();
-  </script>
-</body>
-</html>
