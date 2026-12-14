@@ -272,14 +272,16 @@
     let activeTouchWord = null;
 
     window.addEventListener('touchstart', (e) => {
-      const t = e.touches[0];
+      const t = e.touches.item(0);
+      if (!t) return;
       lastPos = { x: t.clientX, y: t.clientY };
       addRipple(t.clientX, t.clientY, 155, 0.38);
       checkWordUnderFinger(t.clientX, t.clientY);
     }, { passive: true });
 
     window.addEventListener('touchmove', (e) => {
-      const t = e.touches[0];
+      const t = e.touches.item(0);
+      if (!t) return;
       handleMove(t.clientX, t.clientY);
       checkWordUnderFinger(t.clientX, t.clientY);
     }, { passive: true });
@@ -309,7 +311,7 @@
     function animate() {
       ctx.clearRect(0, 0, width, height);
       for (let i = ripples.length - 1; i >= 0; i--) {
-        const r = ripples[i];
+        const r = ripples.at(i);
         r.radius += r.speed;
         r.alpha *= 0.968;
         if (r.alpha < 0.008 || r.radius > r.maxRadius) {
@@ -357,4 +359,3 @@
 
     const surahSelect = document.getElementById('surah-select');
     const versesContainer = document.getElementById('verses-container');
-    const surahTitle = document.getElementById('surah-title');
