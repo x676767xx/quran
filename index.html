@@ -191,7 +191,7 @@
     }
 
     #tooltip-translit {
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       font-weight: 600;
       color: #38bdf8;
       letter-spacing: 0.02em;
@@ -237,6 +237,7 @@
   </div>
 
   <script>
+    // --- 1. Desktop & Mobile Water Ripple Engine ---
     const canvas = document.getElementById('water-canvas');
     const ctx = canvas.getContext('2d');
     let width, height;
@@ -332,6 +333,7 @@
     }
     animate();
 
+    // --- 2. Tooltip Logic ---
     const tooltip = document.getElementById('word-tooltip');
     const tooltipTranslit = document.getElementById('tooltip-translit');
     const tooltipMeaning = document.getElementById('tooltip-meaning');
@@ -357,5 +359,4 @@
       tooltip.classList.remove('visible');
     }
 
-    const surahSelect = document.getElementById('surah-select');
-    const versesContainer = document.getElementById('verses-container');
+    // --- 3. Reliable Global CDN Quran + Word-by-Word Loader ---
