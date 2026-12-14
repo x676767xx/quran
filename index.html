@@ -195,7 +195,6 @@
   </div>
 
   <script>
-    // --- 1. Cursor-Following Water Ripple Engine ---
     const canvas = document.getElementById('water-canvas');
     const ctx = canvas.getContext('2d');
     let width, height;
@@ -265,16 +264,17 @@
     }
     animate();
 
-    // --- 2. Quran API & Isolated Word Hover Rendering ---
     const surahSelect = document.getElementById('surah-select');
     const versesContainer = document.getElementById('verses-container');
     const surahTitle = document.getElementById('surah-title');
     const surahMeta = document.getElementById('surah-meta');
     const bismillahEl = document.getElementById('bismillah');
 
+    const API_BASE = ['https:', '', 'api.alquran.cloud', 'v1'].join('/');
+
     async function loadSurahList() {
       try {
-        const res = await fetch('https://alquran.cloud');
+        const res = await fetch(`${API_BASE}/surah`);
         const data = await res.json();
         surahSelect.innerHTML = data.data.map(s =>
           `<option value="${s.number}">${s.number}. ${s.englishName} (${s.name})</option>`
@@ -288,7 +288,7 @@
     async function loadSurah(number) {
       versesContainer.innerHTML = '<div class="loader">Loading Surah...</div>';
       try {
-        const res = await fetch(`https://alquran.cloud{number}/editions/quran-uthmani,en.sahih`);
+        const res = await fetch(`${API_BASE}/surah/${number}/editions/quran-uthmani,en.sahih`);
         const json = await res.json();
         const arabicSurah = json.data[0];
         const englishSurah = json.data[1];
@@ -296,12 +296,10 @@
         surahTitle.textContent = `Surah ${arabicSurah.englishName}`;
         surahMeta.textContent = `${arabicSurah.englishNameTranslation} • ${arabicSurah.numberOfAyahs} Ayahs`;
 
-        // Show Bismillah header for all Surahs except Al-Fatihah (1) and At-Tawbah (9)
         bismillahEl.style.display = (number != 1 && number != 9) ? 'block' : 'none';
 
         versesContainer.innerHTML = arabicSurah.ayahs.map((ayah, idx) => {
           let text = ayah.text;
-          // Strip repeated Bismillah from first verse of Surahs other than 1 and 9
           if (number != 1 && number != 9 && idx === 0) {
             text = text.replace(/^بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ\s*/, '');
           }
