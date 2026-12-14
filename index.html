@@ -82,6 +82,7 @@
       cursor: pointer;
       outline: none;
       transition: border-color 0.2s, box-shadow 0.2s;
+      max-width: 260px;
     }
 
     select:hover, select:focus {
@@ -91,7 +92,7 @@
 
     .bismillah {
       text-align: center;
-      font-family: 'Amiri Quran', serif;
+      font-family: 'Amiri Quran', 'Traditional Arabic', serif;
       font-size: 2.1rem;
       color: #7dd3fc;
       margin-bottom: 32px;
@@ -117,7 +118,7 @@
     .arabic-line {
       direction: rtl;
       text-align: right;
-      font-family: 'Amiri Quran', serif;
+      font-family: 'Amiri Quran', 'Traditional Arabic', serif;
       font-size: 2.15rem;
       line-height: 2.3;
       color: #f0f9ff;
@@ -190,11 +191,12 @@
 
     <div id="bismillah" class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
     <div id="verses-container">
-      <div class="loader">Loading verses...</div>
+      <div class="loader">Loading Quran...</div>
     </div>
   </div>
 
   <script>
+    // --- 1. Cursor-Following Water Ripple Engine ---
     const canvas = document.getElementById('water-canvas');
     const ctx = canvas.getContext('2d');
     let width, height;
@@ -209,22 +211,13 @@
     resize();
 
     function addRipple(x, y, maxRadius = 110, alpha = 0.28) {
-      ripples.push({
-        x,
-        y,
-        radius: 4,
-        maxRadius,
-        alpha,
-        speed: 1.4
-      });
+      ripples.push({ x, y, radius: 4, maxRadius, alpha, speed: 1.4 });
     }
 
     window.addEventListener('mousemove', (e) => {
       const dx = e.clientX - (lastMouse.x ?? e.clientX);
       const dy = e.clientY - (lastMouse.y ?? e.clientY);
-      const dist = Math.hypot(dx, dy);
-
-      if (dist > 14 || lastMouse.x === null) {
+      if (Math.hypot(dx, dy) > 14 || lastMouse.x === null) {
         addRipple(e.clientX, e.clientY, 105, 0.24);
         lastMouse = { x: e.clientX, y: e.clientY };
       }
@@ -237,96 +230,81 @@
 
     function animate() {
       ctx.clearRect(0, 0, width, height);
-
       for (let i = ripples.length - 1; i >= 0; i--) {
         const r = ripples[i];
         r.radius += r.speed;
         r.alpha *= 0.968;
-
         if (r.alpha < 0.008 || r.radius > r.maxRadius) {
           ripples.splice(i, 1);
           continue;
         }
-
         const grad = ctx.createRadialGradient(r.x, r.y, r.radius * 0.65, r.x, r.y, r.radius);
         grad.addColorStop(0, 'rgba(56, 189, 248, 0)');
         grad.addColorStop(0.75, `rgba(56, 189, 248, ${r.alpha * 0.45})`);
         grad.addColorStop(0.92, `rgba(125, 211, 252, ${r.alpha})`);
         grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
-
         ctx.beginPath();
         ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
         ctx.fillStyle = grad;
         ctx.fill();
       }
-
       requestAnimationFrame(animate);
     }
     animate();
 
+    // --- 2. Fast Global CDN Quran Loader (All 114 Surahs) ---
     const surahSelect = document.getElementById('surah-select');
     const versesContainer = document.getElementById('verses-container');
     const surahTitle = document.getElementById('surah-title');
     const surahMeta = document.getElementById('surah-meta');
     const bismillahEl = document.getElementById('bismillah');
 
-    const API_BASE = ['https:', '', 'api.alquran.cloud', 'v1'].join('/');
+    const CDN_URL = ['https:', '', 'cdn.jsdelivr.net', 'npm', 'quran-json@3.1.2', 'dist', 'quran_en.json'].join('/');
+    let quranData = [];
 
-    async function loadSurahList() {
+    async function initQuran() {
       try {
-        const res = await fetch(`${API_BASE}/surah`);
-        const data = await res.json();
-        surahSelect.innerHTML = data.data.map(s =>
-          `<option value="${s.number}">${s.number}. ${s.englishName} (${s.name})</option>`
+        const res = await fetch(CDN_URL);
+        if (!res.ok) throw new Error('Network response failed');
+        quranData = await res.json();
+
+        surahSelect.innerHTML = quranData.map(s =>
+          `<option value="${s.id}">${s.id}. ${s.transliteration} (${s.name})</option>`
         ).join('');
-        loadSurah(1);
+
+        renderSurah(1);
       } catch (err) {
-        versesContainer.innerHTML = '<div class="loader">Failed to load Surahs. Please check your connection.</div>';
+        versesContainer.innerHTML = `<div class="loader">Could not load Quran data (${err.message}). Try disabling ad-blockers or refreshing.</div>`;
       }
     }
 
-    async function loadSurah(number) {
-      versesContainer.innerHTML = '<div class="loader">Loading Surah...</div>';
-      try {
-        const res = await fetch(`${API_BASE}/surah/${number}/editions/quran-uthmani,en.sahih`);
-        const json = await res.json();
-        const arabicSurah = json.data[0];
-        const englishSurah = json.data[1];
+    function renderSurah(id) {
+      const surah = quranData.find(s => s.id == id);
+      if (!surah) return;
 
-        surahTitle.textContent = `Surah ${arabicSurah.englishName}`;
-        surahMeta.textContent = `${arabicSurah.englishNameTranslation} • ${arabicSurah.numberOfAyahs} Ayahs`;
+      surahTitle.textContent = `Surah ${surah.transliteration}`;
+      surahMeta.textContent = `${surah.translation} • ${surah.total_verses} Ayahs`;
+      bismillahEl.style.display = (id != 1 && id != 9) ? 'block' : 'none';
 
-        bismillahEl.style.display = (number != 1 && number != 9) ? 'block' : 'none';
+      versesContainer.innerHTML = surah.verses.map(v => {
+        const wordsHtml = v.text.split(/\s+/).filter(Boolean)
+          .map(w => `<span class="word">${w}</span>`)
+          .join('');
 
-        versesContainer.innerHTML = arabicSurah.ayahs.map((ayah, idx) => {
-          let text = ayah.text;
-          if (number != 1 && number != 9 && idx === 0) {
-            text = text.replace(/^بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ\s*/, '');
-          }
-
-          const wordsHtml = text.split(/\s+/).filter(Boolean)
-            .map(w => `<span class="word">${w}</span>`)
-            .join('');
-
-          const transText = englishSurah.ayahs[idx].text;
-
-          return `
-            <div class="ayah-card">
-              <div class="arabic-line">
-                ${wordsHtml}
-                <span class="ayah-badge">${ayah.numberInSurah}</span>
-              </div>
-              <div class="translation">${transText}</div>
+        return `
+          <div class="ayah-card">
+            <div class="arabic-line">
+              ${wordsHtml}
+              <span class="ayah-badge">${v.id}</span>
             </div>
-          `;
-        }).join('');
-      } catch (err) {
-        versesContainer.innerHTML = '<div class="loader">Error loading verses. Please try again.</div>';
-      }
+            <div class="translation">${v.translation}</div>
+          </div>
+        `;
+      }).join('');
     }
 
-    surahSelect.addEventListener('change', (e) => loadSurah(e.target.value));
-    loadSurahList();
+    surahSelect.addEventListener('change', (e) => renderSurah(e.target.value));
+    initQuran();
   </script>
 </body>
 </html>
